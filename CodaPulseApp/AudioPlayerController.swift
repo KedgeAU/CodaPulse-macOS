@@ -1,0 +1,476 @@
+import AppKit
+import AVFoundation
+import Combine
+import Foundation
+import MediaPlayer
+import WidgetKit
+
+enum RepeatMode: CaseIterable {
+    case off
+    case all
+    case one
+
+    var next: RepeatMode {
+        switch self {
+        case .off: return .all
+        case .all: return .one
+        case .one: return .off
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .off, .all: return "repeat"
+        case .one: return "repeat.1"
+        }
+    }
+}
+
+@MainActor
+final class AudioPlayerController: ObservableObject {
+    @Published var currentTrack: SubsonicSong?
+    @Published var queue: [SubsonicSong] = []
+    @Published var currentIndex: Int = 0
+    @Published var isPlaying: Bool = false
+    @Published var elapsedTime: Double = 0
+    @Published var duration: Double = 0
+    @Published var volume: Double = 0.85 {
+        didSet {
+            player.volume = Float(min(max(volume, 0), 1))
+        }
+    }
+    @Published var isShuffleEnabled: Bool = false
+    @Published var repeatMode: RepeatMode = .off
+    @Published var currentCoverURL: URL?
+    @Published var statusError: String?
+
+    private let player = AVQueuePlayer()
+    private var timeObserverToken: Any?
+    private var itemDidEndObserver: NSObjectProtocol?
+    private var serverConfig: CodaServerConfig = CodaSharedStore.shared.loadConfig()
+    private var coverCache: [String: URL] = [:]
+    private var lastWidgetSyncTime: Date = .distantPast
+
+    var upNextTracks: [SubsonicSong] {
+        guard !queue.isEmpty, currentIndex + 1 < queue.count else { return [] }
+        return Array(queue[(currentIndex + 1)...])
+    }
+
+    var progressFraction: Double {
+        guard duration > 0 else { return 0 }
+        return min(max(elapsedTime / duration, 0), 1)
+    }
+
+    init() {
+        player.volume = Float(volume)
+        setupTimeObserver()
+        setupRemoteCommandCenter()
+        registerDarwinCommandObserver()
+    }
+
+    deinit {
+        if let token = timeObserverToken {
+            player.removeTimeObserver(token)
+        }
+        if let endObs = itemDidEndObserver {
+            NotificationCenter.default.removeObserver(endObs)
+        }
+        let center = CFNotificationCenterGetDarwinNotifyCenter()
+        CFNotificationCenterRemoveEveryObserver(center, Unmanaged.passUnretained(self).toOpaque())
+    }
+
+    func updateServerConfig(_ config: CodaServerConfig) {
+        self.serverConfig = config
+    }
+
+    // MARK: - Playback Control
+
+    func play(tracks: [SubsonicSong], startingAt index: Int = 0) {
+        guard !tracks.isEmpty else { return }
+        let safeIndex = min(max(index, 0), tracks.count - 1)
+        if isShuffleEnabled && tracks.count > 1 {
+            let chosen = tracks[safeIndex]
+            var remainder = tracks
+            remainder.remove(at: safeIndex)
+            remainder.shuffle()
+            queue = [chosen] + remainder
+            currentIndex = 0
+        } else {
+            queue = tracks
+            currentIndex = safeIndex
+        }
+        loadAndPlayCurrentIndex()
+    }
+
+    func enqueueNext(_ track: SubsonicSong) {
+        if queue.isEmpty {
+            play(tracks: [track], startingAt: 0)
+            return
+        }
+        let insertIndex = min(currentIndex + 1, queue.count)
+        queue.insert(track, at: insertIndex)
+    }
+
+    func jumpToQueueTrack(_ track: SubsonicSong) {
+        if let idx = queue.firstIndex(of: track) {
+            currentIndex = idx
+            loadAndPlayCurrentIndex()
+        }
+    }
+
+    func togglePlayPause() {
+        if currentTrack == nil {
+            if !queue.isEmpty {
+                loadAndPlayCurrentIndex()
+            }
+            return
+        }
+        if isPlaying {
+            player.pause()
+            isPlaying = false
+        } else {
+            player.play()
+            isPlaying = true
+        }
+        updateNowPlayingInfo()
+        syncWidgetSnapshot(forceReload: true)
+    }
+
+    func pause() {
+        player.pause()
+        isPlaying = false
+        updateNowPlayingInfo()
+        syncWidgetSnapshot(forceReload: true)
+    }
+
+    func resume() {
+        guard currentTrack != nil else { return }
+        player.play()
+        isPlaying = true
+        updateNowPlayingInfo()
+        syncWidgetSnapshot(forceReload: true)
+    }
+
+    func nextTrack() {
+        guard !queue.isEmpty else { return }
+        if repeatMode == .one {
+            seek(to: 0)
+            resume()
+            return
+        }
+        if currentIndex + 1 < queue.count {
+            currentIndex += 1
+            loadAndPlayCurrentIndex()
+        } else if repeatMode == .all {
+            currentIndex = 0
+            loadAndPlayCurrentIndex()
+        } else {
+            pause()
+            seek(to: 0)
+        }
+    }
+
+    func previousTrack() {
+        guard !queue.isEmpty else { return }
+        if elapsedTime > 3.0 {
+            seek(to: 0)
+            return
+        }
+        if currentIndex > 0 {
+            currentIndex -= 1
+            loadAndPlayCurrentIndex()
+        } else if repeatMode == .all {
+            currentIndex = queue.count - 1
+            loadAndPlayCurrentIndex()
+        } else {
+            seek(to: 0)
+        }
+    }
+
+    func seek(to seconds: Double) {
+        let clamped = min(max(seconds, 0), max(duration, 0))
+        let cmTime = CMTime(seconds: clamped, preferredTimescale: 600)
+        player.seek(to: cmTime, toleranceBefore: .zero, toleranceAfter: .zero)
+        elapsedTime = clamped
+        updateNowPlayingInfo()
+        syncWidgetSnapshot(forceReload: false)
+    }
+
+    func toggleShuffle() {
+        isShuffleEnabled.toggle()
+        guard isShuffleEnabled, queue.count > 2, currentIndex < queue.count else { return }
+        let current = queue[currentIndex]
+        var remaining = Array(queue[(currentIndex + 1)...])
+        remaining.shuffle()
+        let prefix = Array(queue[0..<currentIndex])
+        queue = prefix + [current] + remaining
+    }
+
+    func cycleRepeatMode() {
+        repeatMode = repeatMode.next
+    }
+
+    func updateCurrentTrackStarred(_ starred: Bool) {
+        guard let current = currentTrack else { return }
+        let updated = SubsonicSong(
+            id: current.id,
+            title: current.title,
+            album: current.album,
+            albumId: current.albumId,
+            artist: current.artist,
+            artistId: current.artistId,
+            track: current.track,
+            year: current.year,
+            genre: current.genre,
+            coverArt: current.coverArt,
+            duration: current.duration,
+            bitRate: current.bitRate,
+            samplingRate: current.samplingRate,
+            bitDepth: current.bitDepth,
+            suffix: current.suffix,
+            contentType: current.contentType,
+            starred: starred ? ISO8601DateFormatter().string(from: Date()) : nil
+        )
+        currentTrack = updated
+        if currentIndex < queue.count && queue[currentIndex].id == updated.id {
+            queue[currentIndex] = updated
+        }
+    }
+
+    // MARK: - Internal Loading
+
+    private func loadAndPlayCurrentIndex() {
+        guard currentIndex >= 0 && currentIndex < queue.count else { return }
+        let track = queue[currentIndex]
+        currentTrack = track
+        elapsedTime = 0
+        duration = Double(track.duration ?? 0)
+        statusError = nil
+
+        do {
+            let streamURL = try SubsonicClient.shared.streamURL(for: track.id, config: serverConfig)
+            let item = AVPlayerItem(url: streamURL)
+            if let existingObs = itemDidEndObserver {
+                NotificationCenter.default.removeObserver(existingObs)
+            }
+            itemDidEndObserver = NotificationCenter.default.addObserver(
+                forName: .AVPlayerItemDidPlayToEndTime,
+                object: item,
+                queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in
+                    self?.handleTrackEnded()
+                }
+            }
+
+            player.removeAllItems()
+            player.insert(item, after: nil)
+            player.play()
+            isPlaying = true
+
+            loadCoverArt(for: track)
+            updateNowPlayingInfo()
+            syncWidgetSnapshot(forceReload: true)
+
+            let cfg = serverConfig
+            Task {
+                await SubsonicClient.shared.scrobble(songID: track.id, submission: false, config: cfg)
+            }
+        } catch {
+            statusError = error.localizedDescription
+            isPlaying = false
+        }
+    }
+
+    private func handleTrackEnded() {
+        if let track = currentTrack {
+            let cfg = serverConfig
+            Task {
+                await SubsonicClient.shared.scrobble(songID: track.id, submission: true, config: cfg)
+            }
+        }
+        nextTrack()
+    }
+
+    private func loadCoverArt(for track: SubsonicSong) {
+        guard let coverID = track.coverArt, !coverID.isEmpty else {
+            currentCoverURL = nil
+            return
+        }
+        if let cached = coverCache[coverID] {
+            currentCoverURL = cached
+            return
+        }
+        let cfg = serverConfig
+        let trackID = track.id
+        Task {
+            let url = await SubsonicClient.shared.fetchAndCacheCoverArt(coverArtID: coverID, size: 512, config: cfg)
+            if let url {
+                coverCache[coverID] = url
+                if currentTrack?.id == trackID {
+                    currentCoverURL = url
+                    updateNowPlayingInfo()
+                    syncWidgetSnapshot(forceReload: true)
+                }
+            }
+        }
+    }
+
+    func cachedCoverURL(for coverArtID: String?) -> URL? {
+        guard let coverArtID, !coverArtID.isEmpty else { return nil }
+        if let url = coverCache[coverArtID] { return url }
+        let diskURL = CodaSharedStore.shared.coverArtFileURL(for: coverArtID)
+        if FileManager.default.fileExists(atPath: diskURL.path) {
+            coverCache[coverArtID] = diskURL
+            return diskURL
+        }
+        return nil
+    }
+
+    private func setupTimeObserver() {
+        let interval = CMTime(seconds: 0.25, preferredTimescale: 600)
+        timeObserverToken = player.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in
+            Task { @MainActor in
+                guard let self else { return }
+                let secs = time.seconds
+                if secs.isFinite && secs >= 0 {
+                    self.elapsedTime = secs
+                }
+                if let itemDuration = self.player.currentItem?.duration.seconds,
+                   itemDuration.isFinite && itemDuration > 0 {
+                    self.duration = itemDuration
+                }
+                if Date().timeIntervalSince(self.lastWidgetSyncTime) >= 15 {
+                    self.syncWidgetSnapshot(forceReload: false)
+                }
+            }
+        }
+    }
+
+    // MARK: - macOS Now Playing & Media Keys
+
+    private func setupRemoteCommandCenter() {
+        let commandCenter = MPRemoteCommandCenter.shared()
+
+        commandCenter.playCommand.isEnabled = true
+        commandCenter.playCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.resume() }
+            return .success
+        }
+
+        commandCenter.pauseCommand.isEnabled = true
+        commandCenter.pauseCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.pause() }
+            return .success
+        }
+
+        commandCenter.togglePlayPauseCommand.isEnabled = true
+        commandCenter.togglePlayPauseCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.togglePlayPause() }
+            return .success
+        }
+
+        commandCenter.nextTrackCommand.isEnabled = true
+        commandCenter.nextTrackCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.nextTrack() }
+            return .success
+        }
+
+        commandCenter.previousTrackCommand.isEnabled = true
+        commandCenter.previousTrackCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.previousTrack() }
+            return .success
+        }
+
+        commandCenter.changePlaybackPositionCommand.isEnabled = true
+        commandCenter.changePlaybackPositionCommand.addTarget { [weak self] event in
+            guard let posEvent = event as? MPChangePlaybackPositionCommandEvent else {
+                return .commandFailed
+            }
+            Task { @MainActor in self?.seek(to: posEvent.positionTime) }
+            return .success
+        }
+    }
+
+    private func updateNowPlayingInfo() {
+        let center = MPNowPlayingInfoCenter.default()
+        guard let track = currentTrack else {
+            center.nowPlayingInfo = nil
+            center.playbackState = .stopped
+            return
+        }
+
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: track.title,
+            MPMediaItemPropertyArtist: track.displayArtist,
+            MPMediaItemPropertyAlbumTitle: track.displayAlbum,
+            MPMediaItemPropertyPlaybackDuration: duration,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: elapsedTime,
+            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0,
+        ]
+
+        if let coverURL = currentCoverURL, let image = NSImage(contentsOf: coverURL) {
+            let artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+            info[MPMediaItemPropertyArtwork] = artwork
+        }
+
+        center.nowPlayingInfo = info
+        center.playbackState = isPlaying ? .playing : .paused
+    }
+
+    // MARK: - App Group Widget Sync & Darwin Commands
+
+    private func syncWidgetSnapshot(forceReload: Bool) {
+        guard let track = currentTrack else { return }
+        let snapshot = PlaybackSnapshot(
+            trackID: track.id,
+            title: track.title,
+            artist: track.displayArtist,
+            album: track.displayAlbum,
+            coverArtID: track.coverArt,
+            audioSpec: track.audioSpecSummary,
+            duration: duration,
+            elapsed: elapsedTime,
+            isPlaying: isPlaying,
+            updatedAt: Date()
+        )
+        CodaSharedStore.shared.savePlaybackSnapshot(snapshot)
+        lastWidgetSyncTime = Date()
+        if forceReload {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
+    private func registerDarwinCommandObserver() {
+        let center = CFNotificationCenterGetDarwinNotifyCenter()
+        let observer = Unmanaged.passUnretained(self).toOpaque()
+        let name = CodaConstants.darwinCommandNotification as CFString
+
+        CFNotificationCenterAddObserver(
+            center,
+            observer,
+            { _, observerPointer, _, _, _ in
+                guard let observerPointer else { return }
+                let controller = Unmanaged<AudioPlayerController>.fromOpaque(observerPointer).takeUnretainedValue()
+                Task { @MainActor in
+                    controller.handleIncomingWidgetCommand()
+                }
+            },
+            name,
+            nil,
+            .deliverImmediately
+        )
+    }
+
+    private func handleIncomingWidgetCommand() {
+        guard let command = CodaSharedStore.shared.consumeRemoteCommand() else { return }
+        switch command {
+        case .togglePlayPause:
+            togglePlayPause()
+        case .nextTrack:
+            nextTrack()
+        case .previousTrack:
+            previousTrack()
+        }
+    }
+}

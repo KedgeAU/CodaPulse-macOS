@@ -1,0 +1,560 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		08ACBEF093EC8EB0D684E9D0 /* TokyoNightStorm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD1D99ED5CCCE9C76C9749B /* TokyoNightStorm.swift */; };
+		09EF95D31C6DA4A16B4473A8 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A97269B471845D3A682EB62 /* WidgetKit.framework */; };
+		182C8EBF7F93CDF434B4D1EF /* TokyoNightStorm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD1D99ED5CCCE9C76C9749B /* TokyoNightStorm.swift */; };
+		1AEA4A0F2233B997317881A5 /* MediaPlayer.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9D3B28007A00738AC6E8A931 /* MediaPlayer.framework */; };
+		24628022E56C5F6756A08AF8 /* PlaybackSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBA3B94F773B972E3962B450 /* PlaybackSnapshot.swift */; };
+		2B0650D7385D3A235BF50503 /* NowPlayingWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCBB75B3531A2851C04951A6 /* NowPlayingWidget.swift */; };
+		36921B61553DDE74B5642866 /* CodaConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B89F5DE9449E427EEA919E68 /* CodaConfig.swift */; };
+		38B1D40797087917405F9D6F /* PlaybackIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20BB613581D4ACB5A52A796C /* PlaybackIntents.swift */; };
+		3A1CC636B594BEBC7298D14E /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E8E6C95C93138AC05BD1B77B /* AppIntents.framework */; };
+		3BC879B12C1CD73C2AEACF70 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43E46D5C26A8D4C38884E49B /* KeychainStore.swift */; };
+		44A3D484830E209C846D3B56 /* PlaybackSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBA3B94F773B972E3962B450 /* PlaybackSnapshot.swift */; };
+		49867EBEA814D1517731DBF4 /* CodaPulseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63050298E0F2DC886BEBDA52 /* CodaPulseApp.swift */; };
+		4D46300F956BA5788D970063 /* PlaybackIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20BB613581D4ACB5A52A796C /* PlaybackIntents.swift */; };
+		51CB9A610102DE9FC034FA7E /* AudioPlayerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0BDD59FC6E7C540E3DCB87 /* AudioPlayerController.swift */; };
+		540B2DC15E6B0FBDB0F9B2E7 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E8E6C95C93138AC05BD1B77B /* AppIntents.framework */; };
+		65C1F9D7C9BF952C7F87C07E /* LibraryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88ECCEE10253F08F7A9534F7 /* LibraryViewModel.swift */; };
+		6DDBD89C35259B91978CFCCD /* SubsonicModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100AE23C45035DF7BFF5630F /* SubsonicModels.swift */; };
+		6EEBB5053D68FAEACDCFDAA5 /* SettingsSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8474FF8E369C6809B95B7433 /* SettingsSheetView.swift */; };
+		8000E7E9F061854469718091 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43E46D5C26A8D4C38884E49B /* KeychainStore.swift */; };
+		8127198B56C45BA85A883445 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3F3958A862D6FFCA66FD786E /* AVFoundation.framework */; };
+		8858D32BE4AB5C868B67539E /* MainWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 337CE518889274AC29E492D9 /* MainWindowView.swift */; };
+		8A1E69D8BBB2482BD27D77C7 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8BB63DF68E8CFF953C9AB049 /* SwiftUI.framework */; };
+		8C847D21457AAE91DF89F327 /* CodaConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B89F5DE9449E427EEA919E68 /* CodaConfig.swift */; };
+		8D1B8C05C52FF762D8D124E6 /* CodaPulseWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D219EB9C9AE8EA71B7AC1B9 /* CodaPulseWidgetBundle.swift */; };
+		B11C79BC7915074DFDA18558 /* SubsonicClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1B082B6D6EB584D93CBD78 /* SubsonicClient.swift */; };
+		BF52D794DC12176066AA5A67 /* CodaPulseWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 00A31AA49BA22854B6EB955B /* CodaPulseWidget.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		D7DCF6B6FE6B86E0425847EE /* SubsonicClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1B082B6D6EB584D93CBD78 /* SubsonicClient.swift */; };
+		EEA3FEF9F4ECF92815F58E66 /* WaveformSeekBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7136D0AB2846E29AB860E79F /* WaveformSeekBar.swift */; };
+		F5BA13CCF396A06348833423 /* SubsonicModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100AE23C45035DF7BFF5630F /* SubsonicModels.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		407F3DEF6EEABC0A7A272DB2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A5F66134AF23A199532BEF46 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7E6321BD6485DA19679BB26A;
+			remoteInfo = CodaPulseWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		65FBD11830446E5A3E4ADFFA /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BF52D794DC12176066AA5A67 /* CodaPulseWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		00A31AA49BA22854B6EB955B /* CodaPulseWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CodaPulseWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		100AE23C45035DF7BFF5630F /* SubsonicModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubsonicModels.swift; sourceTree = "<group>"; };
+		15CFB3B2ABC1D2420B587C26 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		20BB613581D4ACB5A52A796C /* PlaybackIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackIntents.swift; sourceTree = "<group>"; };
+		337CE518889274AC29E492D9 /* MainWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowView.swift; sourceTree = "<group>"; };
+		3AD1D99ED5CCCE9C76C9749B /* TokyoNightStorm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokyoNightStorm.swift; sourceTree = "<group>"; };
+		3B0ACB2D23F74982FEB7CAD7 /* CodaPulse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CodaPulse.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3D219EB9C9AE8EA71B7AC1B9 /* CodaPulseWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodaPulseWidgetBundle.swift; sourceTree = "<group>"; };
+		3F3958A862D6FFCA66FD786E /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		43E46D5C26A8D4C38884E49B /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		63050298E0F2DC886BEBDA52 /* CodaPulseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodaPulseApp.swift; sourceTree = "<group>"; };
+		6D473430631739B8D7748D6C /* CodaPulse.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CodaPulse.entitlements; sourceTree = "<group>"; };
+		7136D0AB2846E29AB860E79F /* WaveformSeekBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformSeekBar.swift; sourceTree = "<group>"; };
+		76C5BAA263B39A540C2E3BDD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		8474FF8E369C6809B95B7433 /* SettingsSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheetView.swift; sourceTree = "<group>"; };
+		88ECCEE10253F08F7A9534F7 /* LibraryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryViewModel.swift; sourceTree = "<group>"; };
+		8BB63DF68E8CFF953C9AB049 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		9A97269B471845D3A682EB62 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		9D3B28007A00738AC6E8A931 /* MediaPlayer.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MediaPlayer.framework; path = System/Library/Frameworks/MediaPlayer.framework; sourceTree = SDKROOT; };
+		AB1B082B6D6EB584D93CBD78 /* SubsonicClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubsonicClient.swift; sourceTree = "<group>"; };
+		AC0BDD59FC6E7C540E3DCB87 /* AudioPlayerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayerController.swift; sourceTree = "<group>"; };
+		B89F5DE9449E427EEA919E68 /* CodaConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodaConfig.swift; sourceTree = "<group>"; };
+		DBA3B94F773B972E3962B450 /* PlaybackSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSnapshot.swift; sourceTree = "<group>"; };
+		E8E6C95C93138AC05BD1B77B /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
+		EB5ED15BABD4847CEDDB9ED4 /* CodaPulseWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CodaPulseWidget.entitlements; sourceTree = "<group>"; };
+		FCBB75B3531A2851C04951A6 /* NowPlayingWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingWidget.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		24FB966C2B532038E3EE6351 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				09EF95D31C6DA4A16B4473A8 /* WidgetKit.framework in Frameworks */,
+				8A1E69D8BBB2482BD27D77C7 /* SwiftUI.framework in Frameworks */,
+				540B2DC15E6B0FBDB0F9B2E7 /* AppIntents.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FCF1FC0A9C55EF6CDD802CD0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8127198B56C45BA85A883445 /* AVFoundation.framework in Frameworks */,
+				1AEA4A0F2233B997317881A5 /* MediaPlayer.framework in Frameworks */,
+				3A1CC636B594BEBC7298D14E /* AppIntents.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		04B6EBB89DB118B4F7D315B9 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				E8E6C95C93138AC05BD1B77B /* AppIntents.framework */,
+				3F3958A862D6FFCA66FD786E /* AVFoundation.framework */,
+				9D3B28007A00738AC6E8A931 /* MediaPlayer.framework */,
+				8BB63DF68E8CFF953C9AB049 /* SwiftUI.framework */,
+				9A97269B471845D3A682EB62 /* WidgetKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		2043C8EAF4A722A4A3A6C18D /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				FD1EF8695A3BBB7D14FAD7EB /* Config */,
+				B8DF704AA184538A8AADE987 /* Intents */,
+				D987B8ABDC08421E6D3A454C /* Models */,
+				2C8349F56E3CAE44E0B6EAE6 /* Networking */,
+				D0286DAFE30EC77CB7805F4D /* Theme */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		2C8349F56E3CAE44E0B6EAE6 /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				AB1B082B6D6EB584D93CBD78 /* SubsonicClient.swift */,
+			);
+			path = Networking;
+			sourceTree = "<group>";
+		};
+		65405BD1E7F217FAF5263CCD /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3B0ACB2D23F74982FEB7CAD7 /* CodaPulse.app */,
+				00A31AA49BA22854B6EB955B /* CodaPulseWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7D4A8E6439D2293F909C1CA8 = {
+			isa = PBXGroup;
+			children = (
+				8E1228C27C034D09CC1BF70E /* CodaPulseApp */,
+				8123D38D802C35EA39DC27B6 /* CodaPulseWidget */,
+				2043C8EAF4A722A4A3A6C18D /* Shared */,
+				04B6EBB89DB118B4F7D315B9 /* Frameworks */,
+				65405BD1E7F217FAF5263CCD /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8123D38D802C35EA39DC27B6 /* CodaPulseWidget */ = {
+			isa = PBXGroup;
+			children = (
+				EB5ED15BABD4847CEDDB9ED4 /* CodaPulseWidget.entitlements */,
+				3D219EB9C9AE8EA71B7AC1B9 /* CodaPulseWidgetBundle.swift */,
+				76C5BAA263B39A540C2E3BDD /* Info.plist */,
+				FCBB75B3531A2851C04951A6 /* NowPlayingWidget.swift */,
+			);
+			path = CodaPulseWidget;
+			sourceTree = "<group>";
+		};
+		8E1228C27C034D09CC1BF70E /* CodaPulseApp */ = {
+			isa = PBXGroup;
+			children = (
+				AC0BDD59FC6E7C540E3DCB87 /* AudioPlayerController.swift */,
+				6D473430631739B8D7748D6C /* CodaPulse.entitlements */,
+				63050298E0F2DC886BEBDA52 /* CodaPulseApp.swift */,
+				15CFB3B2ABC1D2420B587C26 /* Info.plist */,
+				88ECCEE10253F08F7A9534F7 /* LibraryViewModel.swift */,
+				337CE518889274AC29E492D9 /* MainWindowView.swift */,
+				8474FF8E369C6809B95B7433 /* SettingsSheetView.swift */,
+				7136D0AB2846E29AB860E79F /* WaveformSeekBar.swift */,
+			);
+			path = CodaPulseApp;
+			sourceTree = "<group>";
+		};
+		B8DF704AA184538A8AADE987 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				20BB613581D4ACB5A52A796C /* PlaybackIntents.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
+		D0286DAFE30EC77CB7805F4D /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				3AD1D99ED5CCCE9C76C9749B /* TokyoNightStorm.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		D987B8ABDC08421E6D3A454C /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				DBA3B94F773B972E3962B450 /* PlaybackSnapshot.swift */,
+				100AE23C45035DF7BFF5630F /* SubsonicModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		FD1EF8695A3BBB7D14FAD7EB /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B89F5DE9449E427EEA919E68 /* CodaConfig.swift */,
+				43E46D5C26A8D4C38884E49B /* KeychainStore.swift */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		24B32FE33559525D468CB6EF /* CodaPulse */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BD0A1905423E13785C46044A /* Build configuration list for PBXNativeTarget "CodaPulse" */;
+			buildPhases = (
+				4779B607ADF1F4DB9C85FA88 /* Sources */,
+				FCF1FC0A9C55EF6CDD802CD0 /* Frameworks */,
+				65FBD11830446E5A3E4ADFFA /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C1B58BEA3FD5FC7D47BE3C01 /* PBXTargetDependency */,
+			);
+			name = CodaPulse;
+			packageProductDependencies = (
+			);
+			productName = CodaPulse;
+			productReference = 3B0ACB2D23F74982FEB7CAD7 /* CodaPulse.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7E6321BD6485DA19679BB26A /* CodaPulseWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 322CC9D5E9D2CC78846A19CA /* Build configuration list for PBXNativeTarget "CodaPulseWidget" */;
+			buildPhases = (
+				7A4556A90CB1CACFBFCE6692 /* Sources */,
+				24FB966C2B532038E3EE6351 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CodaPulseWidget;
+			packageProductDependencies = (
+			);
+			productName = CodaPulseWidget;
+			productReference = 00A31AA49BA22854B6EB955B /* CodaPulseWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A5F66134AF23A199532BEF46 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 155992CA171861087F263A22 /* Build configuration list for PBXProject "CodaPulse" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7D4A8E6439D2293F909C1CA8;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 65405BD1E7F217FAF5263CCD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				24B32FE33559525D468CB6EF /* CodaPulse */,
+				7E6321BD6485DA19679BB26A /* CodaPulseWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4779B607ADF1F4DB9C85FA88 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				51CB9A610102DE9FC034FA7E /* AudioPlayerController.swift in Sources */,
+				8C847D21457AAE91DF89F327 /* CodaConfig.swift in Sources */,
+				49867EBEA814D1517731DBF4 /* CodaPulseApp.swift in Sources */,
+				3BC879B12C1CD73C2AEACF70 /* KeychainStore.swift in Sources */,
+				65C1F9D7C9BF952C7F87C07E /* LibraryViewModel.swift in Sources */,
+				8858D32BE4AB5C868B67539E /* MainWindowView.swift in Sources */,
+				4D46300F956BA5788D970063 /* PlaybackIntents.swift in Sources */,
+				24628022E56C5F6756A08AF8 /* PlaybackSnapshot.swift in Sources */,
+				6EEBB5053D68FAEACDCFDAA5 /* SettingsSheetView.swift in Sources */,
+				D7DCF6B6FE6B86E0425847EE /* SubsonicClient.swift in Sources */,
+				6DDBD89C35259B91978CFCCD /* SubsonicModels.swift in Sources */,
+				182C8EBF7F93CDF434B4D1EF /* TokyoNightStorm.swift in Sources */,
+				EEA3FEF9F4ECF92815F58E66 /* WaveformSeekBar.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A4556A90CB1CACFBFCE6692 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				36921B61553DDE74B5642866 /* CodaConfig.swift in Sources */,
+				8D1B8C05C52FF762D8D124E6 /* CodaPulseWidgetBundle.swift in Sources */,
+				8000E7E9F061854469718091 /* KeychainStore.swift in Sources */,
+				2B0650D7385D3A235BF50503 /* NowPlayingWidget.swift in Sources */,
+				38B1D40797087917405F9D6F /* PlaybackIntents.swift in Sources */,
+				44A3D484830E209C846D3B56 /* PlaybackSnapshot.swift in Sources */,
+				B11C79BC7915074DFDA18558 /* SubsonicClient.swift in Sources */,
+				F5BA13CCF396A06348833423 /* SubsonicModels.swift in Sources */,
+				08ACBEF093EC8EB0D684E9D0 /* TokyoNightStorm.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C1B58BEA3FD5FC7D47BE3C01 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7E6321BD6485DA19679BB26A /* CodaPulseWidget */;
+			targetProxy = 407F3DEF6EEABC0A7A272DB2 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		6ABEBA50F7B7529817682138 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = CodaPulseWidget/CodaPulseWidget.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = CodaPulseWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = au.kedge.codapulse.widget;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		A550A04761A24A1D5F54EAA7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		AE1A592EE2FEC47A1A1B9A5C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = CodaPulseWidget/CodaPulseWidget.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = CodaPulseWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = au.kedge.codapulse.widget;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		BD9E9BC8A803D1D55B61FF01 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		CC2B6C63F1E3B140163A0EDD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CodaPulseApp/CodaPulse.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = CodaPulseApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = au.kedge.codapulse;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		D0FAF6E5766785E97EDB1829 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CodaPulseApp/CodaPulse.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = CodaPulseApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = au.kedge.codapulse;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		155992CA171861087F263A22 /* Build configuration list for PBXProject "CodaPulse" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A550A04761A24A1D5F54EAA7 /* Debug */,
+				BD9E9BC8A803D1D55B61FF01 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		322CC9D5E9D2CC78846A19CA /* Build configuration list for PBXNativeTarget "CodaPulseWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AE1A592EE2FEC47A1A1B9A5C /* Debug */,
+				6ABEBA50F7B7529817682138 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BD0A1905423E13785C46044A /* Build configuration list for PBXNativeTarget "CodaPulse" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CC2B6C63F1E3B140163A0EDD /* Debug */,
+				D0FAF6E5766785E97EDB1829 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A5F66134AF23A199532BEF46 /* Project object */;
+}

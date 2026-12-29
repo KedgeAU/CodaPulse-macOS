@@ -1,0 +1,65 @@
+name: CodaPulse
+options:
+  bundleIdPrefix: au.kedge
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_HARDENED_RUNTIME: YES
+
+targets:
+  CodaPulse:
+    type: application
+    platform: macOS
+    sources:
+      - path: CodaPulseApp
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: au.kedge.codapulse
+        INFOPLIST_FILE: CodaPulseApp/Info.plist
+        CODE_SIGN_ENTITLEMENTS: CodaPulseApp/CodaPulse.entitlements
+        COMBINE_HIDPI_IMAGES: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+    dependencies:
+      - target: CodaPulseWidget
+        embed: true
+        codeSign: true
+      - sdk: AVFoundation.framework
+      - sdk: MediaPlayer.framework
+      - sdk: AppIntents.framework
+
+  CodaPulseWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: CodaPulseWidget
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: au.kedge.codapulse.widget
+        INFOPLIST_FILE: CodaPulseWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: CodaPulseWidget/CodaPulseWidget.entitlements
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+      - sdk: AppIntents.framework
+
+schemes:
+  CodaPulse:
+    build:
+      targets:
+        CodaPulse: all
+        CodaPulseWidget: all
+    run:
+      config: Debug
+      executable: CodaPulse
