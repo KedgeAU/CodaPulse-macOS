@@ -36,6 +36,7 @@
 		B11C79BC7915074DFDA18558 /* SubsonicClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1B082B6D6EB584D93CBD78 /* SubsonicClient.swift */; };
 		BF52D794DC12176066AA5A67 /* CodaPulseWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 00A31AA49BA22854B6EB955B /* CodaPulseWidget.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		D7DCF6B6FE6B86E0425847EE /* SubsonicClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1B082B6D6EB584D93CBD78 /* SubsonicClient.swift */; };
+		E433ECF5DFE13FDB3B7865F5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 49048E4D643982909ACEFF17 /* Assets.xcassets */; };
 		EEA3FEF9F4ECF92815F58E66 /* WaveformSeekBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7136D0AB2846E29AB860E79F /* WaveformSeekBar.swift */; };
 		F5BA13CCF396A06348833423 /* SubsonicModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100AE23C45035DF7BFF5630F /* SubsonicModels.swift */; };
 /* End PBXBuildFile section */
@@ -75,6 +76,7 @@
 		3D219EB9C9AE8EA71B7AC1B9 /* CodaPulseWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodaPulseWidgetBundle.swift; sourceTree = "<group>"; };
 		3F3958A862D6FFCA66FD786E /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		43E46D5C26A8D4C38884E49B /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		49048E4D643982909ACEFF17 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		63050298E0F2DC886BEBDA52 /* CodaPulseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodaPulseApp.swift; sourceTree = "<group>"; };
 		6D473430631739B8D7748D6C /* CodaPulse.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CodaPulse.entitlements; sourceTree = "<group>"; };
 		7136D0AB2846E29AB860E79F /* WaveformSeekBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformSeekBar.swift; sourceTree = "<group>"; };
@@ -185,6 +187,7 @@
 		8E1228C27C034D09CC1BF70E /* CodaPulseApp */ = {
 			isa = PBXGroup;
 			children = (
+				49048E4D643982909ACEFF17 /* Assets.xcassets */,
 				AC0BDD59FC6E7C540E3DCB87 /* AudioPlayerController.swift */,
 				6D473430631739B8D7748D6C /* CodaPulse.entitlements */,
 				63050298E0F2DC886BEBDA52 /* CodaPulseApp.swift */,
@@ -239,6 +242,7 @@
 			buildConfigurationList = BD0A1905423E13785C46044A /* Build configuration list for PBXNativeTarget "CodaPulse" */;
 			buildPhases = (
 				4779B607ADF1F4DB9C85FA88 /* Sources */,
+				FEF267A00AEFD5A3E3B498AB /* Resources */,
 				FCF1FC0A9C55EF6CDD802CD0 /* Frameworks */,
 				65FBD11830446E5A3E4ADFFA /* Embed Foundation Extensions */,
 			);
@@ -308,6 +312,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		FEF267A00AEFD5A3E3B498AB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E433ECF5DFE13FDB3B7865F5 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		4779B607ADF1F4DB9C85FA88 /* Sources */ = {

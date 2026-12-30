@@ -27,6 +27,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: au.kedge.codapulse
         INFOPLIST_FILE: CodaPulseApp/Info.plist
         CODE_SIGN_ENTITLEMENTS: CodaPulseApp/CodaPulse.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         COMBINE_HIDPI_IMAGES: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
     dependencies:
