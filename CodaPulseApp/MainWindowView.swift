@@ -717,32 +717,43 @@ struct MainWindowView: View {
                     emptyLibraryHint("No artists loaded yet.")
                 } else {
                     ScrollView {
-                        LazyVStack(spacing: 6) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 136), spacing: 14)], spacing: 14) {
                             ForEach(library.artists) { artist in
                                 Button {
                                     Task { await library.openArtist(artist) }
                                 } label: {
-                                    HStack {
-                                        Image(systemName: "person.circle.fill")
-                                            .foregroundStyle(CodaTheme.purple)
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        ArtistArtworkTile(
+                                            artistName: artist.name,
+                                            fileURL: library.coverURL(for: artist.coverArt),
+                                            cornerRadius: 10
+                                        )
+                                        .frame(height: 124)
+
                                         Text(artist.name)
-                                            .font(CodaTheme.mono(12, weight: .semibold))
-                                        Spacer()
-                                        if let count = artist.albumCount {
-                                            Text("\(count) albums")
-                                                .font(CodaTheme.mono(10, weight: .regular))
-                                                .foregroundStyle(CodaTheme.textMuted)
-                                        }
-                                        Image(systemName: "chevron.right")
-                                            .font(.system(size: 10))
-                                            .foregroundStyle(CodaTheme.textMuted)
+                                            .font(CodaTheme.mono(11, weight: .bold))
+                                            .foregroundStyle(CodaTheme.textPrimary)
+                                            .lineLimit(1)
+
+                                        Text(artistAlbumCountLabel(artist.albumCount))
+                                            .font(CodaTheme.mono(9.5, weight: .regular))
+                                            .foregroundStyle(CodaTheme.textSecondary)
+                                            .lineLimit(1)
                                     }
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 9)
+                                    .padding(8)
                                     .background(CodaTheme.panel.opacity(0.8))
-                                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                            .strokeBorder(CodaTheme.border.opacity(0.6), lineWidth: 0.7)
+                                    )
+                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 }
                                 .buttonStyle(.plain)
+                                .onAppear {
+                                    if let coverArt = artist.coverArt, !coverArt.isEmpty {
+                                        library.prefetchCovers(ids: [coverArt])
+                                    }
+                                }
                             }
                         }
                     }
@@ -895,6 +906,11 @@ struct MainWindowView: View {
         .padding(18)
     }
 
+    private func artistAlbumCountLabel(_ count: Int?) -> String {
+        guard let count else { return "Artist" }
+        return count == 1 ? "1 album" : "\(count) albums"
+    }
+
     private func paneHeader(title: String, subtitle: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(title)
@@ -1001,6 +1017,84 @@ struct MainWindowView: View {
                 }
             }
         }
+    }
+}
+
+private struct ArtistArtworkTile: View {
+    let artistName: String
+    let fileURL: URL?
+    let cornerRadius: CGFloat
+
+    private var initials: String {
+        let words = artistName
+            .split(whereSeparator: { $0.isWhitespace || $0 == "-" || $0 == "/" })
+            .map { $0.filter { $0.isLetter || $0.isNumber } }
+            .filter { !$0.isEmpty }
+
+        if words.count >= 2 {
+            let first = words[0].prefix(1)
+            let second = words[1].prefix(1)
+            return String(first + second).uppercased()
+        }
+        if let firstWord = words.first {
+            return String(firstWord.prefix(2)).uppercased()
+        }
+        return ""
+    }
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            .fill(
+                LinearGradient(
+                    colors: [CodaTheme.panel, CodaTheme.bgDeep],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .overlay {
+                if let fileURL, let image = NSImage(contentsOf: fileURL) {
+                    Image(nsImage: image)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    ZStack {
+                        RadialGradient(
+                            colors: [
+                                CodaTheme.purple.opacity(0.22),
+                                CodaTheme.blue.opacity(0.10),
+                                Color.clear,
+                            ],
+                            center: .topLeading,
+                            startRadius: 6,
+                            endRadius: 110
+                        )
+
+                        Circle()
+                            .fill(CodaTheme.bgStorm.opacity(0.9))
+                            .frame(width: 60, height: 60)
+                            .overlay(
+                                Circle()
+                                    .strokeBorder(CodaTheme.edgeGlowGradient.opacity(0.6), lineWidth: 1.1)
+                            )
+                            .shadow(color: CodaTheme.purple.opacity(0.22), radius: 8)
+
+                        if initials.isEmpty {
+                            Image(systemName: "music.mic")
+                                .font(.system(size: 22, weight: .semibold))
+                                .foregroundStyle(CodaTheme.edgeGlowGradient)
+                        } else {
+                            Text(initials)
+                                .font(CodaTheme.mono(22, weight: .bold))
+                                .foregroundStyle(CodaTheme.edgeGlowGradient)
+                        }
+                    }
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(CodaTheme.edgeGlowGradient.opacity(0.45), lineWidth: 1)
+            )
     }
 }
 

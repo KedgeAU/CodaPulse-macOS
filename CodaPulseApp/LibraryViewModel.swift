@@ -72,6 +72,8 @@ final class LibraryViewModel: ObservableObject {
     @Published var coverURLs: [String: URL] = [:]
 
     private let client = SubsonicClient.shared
+    private var inFlightCoverIDs: Set<String> = []
+    private var failedCoverIDs: Set<String> = []
 
     func bootstrap(player: AudioPlayerController) async {
         config = CodaSharedStore.shared.loadConfig()
@@ -121,7 +123,7 @@ final class LibraryViewModel: ObservableObject {
         if let p { playlists = p }
         if let s { likedSongs = s }
 
-        prefetchCovers(ids: albums.prefix(24).compactMap(\.coverArt))
+        prefetchCovers(ids: albums.prefix(24).compactMap(\.coverArt) + artists.prefix(24).compactMap(\.coverArt))
     }
 
     func openAlbum(_ album: SubsonicAlbum) async {
@@ -260,12 +262,21 @@ final class LibraryViewModel: ObservableObject {
 
     func prefetchCovers(ids: [String]) {
         let cfg = config
-        let unique = Array(Set(ids)).filter { !$0.isEmpty && coverURLs[$0] == nil }
+        guard cfg.isConfigured else { return }
+        let unique = Array(Set(ids)).filter {
+            !$0.isEmpty && coverURLs[$0] == nil && !inFlightCoverIDs.contains($0) && !failedCoverIDs.contains($0)
+        }
         guard !unique.isEmpty else { return }
+        for coverID in unique {
+            inFlightCoverIDs.insert(coverID)
+        }
         Task {
             for coverID in unique {
+                defer { inFlightCoverIDs.remove(coverID) }
                 if let url = await client.fetchAndCacheCoverArt(coverArtID: coverID, size: 320, config: cfg) {
                     coverURLs[coverID] = url
+                } else {
+                    failedCoverIDs.insert(coverID)
                 }
             }
         }
