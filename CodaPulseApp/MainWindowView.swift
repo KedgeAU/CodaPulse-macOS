@@ -175,7 +175,11 @@ struct MainWindowView: View {
 
     private var nowPlayingPane: some View {
         let track = player.currentTrack
-        return VStack(spacing: 16) {
+        return VStack(spacing: 14) {
+            if player.isRemoteControlledByOtherDevice, let remote = player.remoteSession {
+                remoteHandoffBanner(remote)
+            }
+
             // Top Deck: Album Art Square + Metadata + Audio Spec + Waveform + Transport
             HStack(alignment: .center, spacing: 22) {
                 CodaCoverArtImage(fileURL: player.currentCoverURL, cornerRadius: 16, iconSize: 48)
@@ -462,6 +466,98 @@ struct MainWindowView: View {
                 .strokeBorder(CodaTheme.border.opacity(0.7), lineWidth: 0.8)
         )
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func remoteHandoffBanner(_ remote: RemoteCodaSession) -> some View {
+        HStack(spacing: 10) {
+            Circle()
+                .fill(remote.isPlaying ? CodaTheme.green : CodaTheme.amber)
+                .frame(width: 7, height: 7)
+                .shadow(color: (remote.isPlaying ? CodaTheme.green : CodaTheme.amber).opacity(0.75), radius: 3)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Playing on \(remote.activeDeviceName)")
+                    .font(CodaTheme.mono(10.5, weight: .bold))
+                    .foregroundStyle(CodaTheme.cyan)
+                    .lineLimit(1)
+                if let title = remote.title, !title.isEmpty {
+                    Text("\(title)\(remote.artist.map { " — \($0)" } ?? "")")
+                        .font(CodaTheme.mono(9.5, weight: .regular))
+                        .foregroundStyle(CodaTheme.textSecondary)
+                        .lineLimit(1)
+                }
+            }
+
+            Spacer(minLength: 6)
+
+            HStack(spacing: 6) {
+                Button {
+                    Task { await player.sendRemoteCommand("prev") }
+                } label: {
+                    Image(systemName: "backward.fill")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(CodaTheme.textPrimary)
+                        .frame(width: 24, height: 24)
+                        .background(CodaTheme.bgDeep.opacity(0.8))
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    Task { await player.sendRemoteCommand("toggle") }
+                } label: {
+                    Image(systemName: remote.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(CodaTheme.bgDeep)
+                        .frame(width: 26, height: 24)
+                        .background(CodaTheme.cyan)
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    Task { await player.sendRemoteCommand("next") }
+                } label: {
+                    Image(systemName: "forward.fill")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(CodaTheme.textPrimary)
+                        .frame(width: 24, height: 24)
+                        .background(CodaTheme.bgDeep.opacity(0.8))
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
+            }
+
+            Button {
+                Task { await player.claimRemoteSession() }
+            } label: {
+                HStack(spacing: 5) {
+                    if player.isClaimingSession {
+                        ProgressView().controlSize(.mini)
+                    } else {
+                        Image(systemName: "hifispeaker.and.arrow.forward.fill")
+                            .font(.system(size: 10))
+                    }
+                    Text("Play on this device")
+                        .font(CodaTheme.mono(10, weight: .bold))
+                }
+                .foregroundStyle(CodaTheme.bgDeep)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(CodaTheme.edgeGlowGradient)
+                .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(player.isClaimingSession)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(CodaTheme.panel.opacity(0.95))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(CodaTheme.cyan.opacity(0.55), lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func transportButton(symbol: String, active: Bool, size: CGFloat, action: @escaping () -> Void) -> some View {

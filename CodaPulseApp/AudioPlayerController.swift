@@ -43,13 +43,31 @@ final class AudioPlayerController: ObservableObject {
     @Published var repeatMode: RepeatMode = .off
     @Published var currentCoverURL: URL?
     @Published var statusError: String?
+    @Published var remoteSession: RemoteCodaSession?
+    @Published var isClaimingSession: Bool = false
 
     private let player = AVQueuePlayer()
     private var timeObserverToken: Any?
     private var itemDidEndObserver: NSObjectProtocol?
+    private var appActiveObserver: NSObjectProtocol?
+    private var appResignObserver: NSObjectProtocol?
+    private var sessionSyncTask: Task<Void, Never>?
+    private var isWindowActive: Bool = true
     private var serverConfig: CodaServerConfig = CodaSharedStore.shared.loadConfig()
     private var coverCache: [String: URL] = [:]
     private var lastWidgetSyncTime: Date = .distantPast
+    private var lastSessionPushTime: Date = .distantPast
+    private var lastSessionFetchTime: Date = .distantPast
+
+    var isRemoteControlledByOtherDevice: Bool {
+        guard serverConfig.isSessionSyncEnabled,
+              let remote = remoteSession,
+              remote.active,
+              !remote.activeDeviceID.isEmpty else {
+            return false
+        }
+        return remote.activeDeviceID != serverConfig.deviceID
+    }
 
     var upNextTracks: [SubsonicSong] {
         guard !queue.isEmpty, currentIndex + 1 < queue.count else { return [] }
@@ -66,14 +84,23 @@ final class AudioPlayerController: ObservableObject {
         setupTimeObserver()
         setupRemoteCommandCenter()
         registerDarwinCommandObserver()
+        observeAppLifecycle()
+        startSessionSyncLoop()
     }
 
     deinit {
+        sessionSyncTask?.cancel()
         if let token = timeObserverToken {
             player.removeTimeObserver(token)
         }
         if let endObs = itemDidEndObserver {
             NotificationCenter.default.removeObserver(endObs)
+        }
+        if let obs = appActiveObserver {
+            NotificationCenter.default.removeObserver(obs)
+        }
+        if let obs = appResignObserver {
+            NotificationCenter.default.removeObserver(obs)
         }
         let center = CFNotificationCenterGetDarwinNotifyCenter()
         CFNotificationCenterRemoveEveryObserver(center, Unmanaged.passUnretained(self).toOpaque())
@@ -81,6 +108,11 @@ final class AudioPlayerController: ObservableObject {
 
     func updateServerConfig(_ config: CodaServerConfig) {
         self.serverConfig = config
+        if !config.isSessionSyncEnabled {
+            remoteSession = nil
+        } else {
+            Task { await refreshRemoteSession() }
+        }
     }
 
     // MARK: - Playback Control
@@ -128,9 +160,11 @@ final class AudioPlayerController: ObservableObject {
         if isPlaying {
             player.pause()
             isPlaying = false
+            pushSessionState(claim: false)
         } else {
             player.play()
             isPlaying = true
+            pushSessionState(claim: true)
         }
         updateNowPlayingInfo()
         syncWidgetSnapshot(forceReload: true)
@@ -141,6 +175,7 @@ final class AudioPlayerController: ObservableObject {
         isPlaying = false
         updateNowPlayingInfo()
         syncWidgetSnapshot(forceReload: true)
+        pushSessionState(claim: false)
     }
 
     func resume() {
@@ -149,6 +184,7 @@ final class AudioPlayerController: ObservableObject {
         isPlaying = true
         updateNowPlayingInfo()
         syncWidgetSnapshot(forceReload: true)
+        pushSessionState(claim: true)
     }
 
     func nextTrack() {
@@ -194,6 +230,7 @@ final class AudioPlayerController: ObservableObject {
         elapsedTime = clamped
         updateNowPlayingInfo()
         syncWidgetSnapshot(forceReload: true)
+        pushSessionState(claim: false)
     }
 
     func toggleShuffle() {
@@ -271,6 +308,7 @@ final class AudioPlayerController: ObservableObject {
             loadCoverArt(for: track)
             updateNowPlayingInfo()
             syncWidgetSnapshot(forceReload: true)
+            pushSessionState(claim: true)
 
             let cfg = serverConfig
             Task {
@@ -471,6 +509,229 @@ final class AudioPlayerController: ObservableObject {
             nextTrack()
         case .previousTrack:
             previousTrack()
+        }
+    }
+
+    // MARK: - Spotify Connect-Style Session Sync & Remote Control
+
+    private func observeAppLifecycle() {
+        appActiveObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.isWindowActive = true
+                await self?.refreshRemoteSession()
+            }
+        }
+
+        appResignObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didResignActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.isWindowActive = false
+            }
+        }
+    }
+
+    private func startSessionSyncLoop() {
+        sessionSyncTask?.cancel()
+        sessionSyncTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                guard let self else { break }
+                await self.performSessionSyncTick()
+            }
+        }
+    }
+
+    private func performSessionSyncTick() async {
+        let cfg = serverConfig
+        guard cfg.isSessionSyncEnabled, (isPlaying || isWindowActive) else { return }
+
+        // 1. Poll pending remote commands for this device (~2s cadence)
+        if let commands = try? await SessionSyncClient.shared.pollCommands(deviceID: cfg.deviceID, config: cfg),
+           !commands.isEmpty {
+            for cmd in commands {
+                await executeRemoteCommand(cmd)
+            }
+        }
+
+        // 2. While playing locally, heartbeat session state every ~5s
+        if isPlaying && Date().timeIntervalSince(lastSessionPushTime) >= 5.0 {
+            pushSessionState(claim: false)
+        }
+
+        // 3. Refresh remote session state every ~4s so handoff pill stays current
+        if Date().timeIntervalSince(lastSessionFetchTime) >= 4.0 {
+            await refreshRemoteSession()
+        }
+    }
+
+    func refreshRemoteSession() async {
+        let cfg = serverConfig
+        guard cfg.isSessionSyncEnabled else { return }
+        lastSessionFetchTime = Date()
+        if let session = try? await SessionSyncClient.shared.fetchSession(config: cfg) {
+            remoteSession = session
+        }
+    }
+
+    func pushSessionState(claim: Bool) {
+        let cfg = serverConfig
+        guard cfg.isSessionSyncEnabled else { return }
+        lastSessionPushTime = Date()
+
+        let track = currentTrack
+        let queueIDs = queue.prefix(80).map(\.id)
+        let payload = CodaSessionUpdatePayload(
+            deviceID: cfg.deviceID,
+            deviceName: cfg.effectiveDeviceName,
+            claim: claim,
+            trackID: track?.id,
+            title: track?.title,
+            artist: track?.displayArtist,
+            album: track?.displayAlbum,
+            artistID: track?.artistId,
+            albumID: track?.albumId,
+            queueIDs: queueIDs.isEmpty ? nil : queueIDs,
+            positionMs: Int((elapsedTime * 1000.0).rounded()),
+            durationMs: Int((duration * 1000.0).rounded()),
+            isPlaying: isPlaying,
+            volume: volume
+        )
+
+        Task { [weak self] in
+            guard let response = try? await SessionSyncClient.shared.pushSession(payload, config: cfg) else {
+                return
+            }
+            self?.remoteSession = response.session
+            if response.claimedByOther == true && self?.isPlaying == true {
+                self?.player.pause()
+                self?.isPlaying = false
+                self?.updateNowPlayingInfo()
+                self?.syncWidgetSnapshot(forceReload: true)
+            }
+        }
+    }
+
+    func sendRemoteCommand(_ action: String, payload: CodaRemoteCommandPayload? = nil) async {
+        let cfg = serverConfig
+        guard cfg.isSessionSyncEnabled else { return }
+        let target = remoteSession?.activeDeviceID
+        try? await SessionSyncClient.shared.sendCommand(
+            action: action,
+            payload: payload,
+            targetDeviceID: (target?.isEmpty == false) ? target : nil,
+            config: cfg
+        )
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        await refreshRemoteSession()
+    }
+
+    func claimRemoteSession() async {
+        let cfg = serverConfig
+        guard cfg.isSessionSyncEnabled, cfg.isConfigured, !isClaimingSession else { return }
+        isClaimingSession = true
+        defer { isClaimingSession = false }
+
+        let claimPayload = CodaSessionUpdatePayload(
+            deviceID: cfg.deviceID,
+            deviceName: cfg.effectiveDeviceName,
+            claim: true,
+            trackID: nil,
+            title: nil,
+            artist: nil,
+            album: nil,
+            artistID: nil,
+            albumID: nil,
+            queueIDs: nil,
+            positionMs: nil,
+            durationMs: nil,
+            isPlaying: true,
+            volume: volume
+        )
+
+        guard let response = try? await SessionSyncClient.shared.pushSession(claimPayload, config: cfg) else {
+            statusError = "Unable to claim session from Terminal Hub"
+            return
+        }
+
+        let session = response.session
+        remoteSession = session
+
+        var orderedIDs = session.queueIDs
+        if let activeID = session.trackID, !activeID.isEmpty, !orderedIDs.contains(activeID) {
+            orderedIDs.insert(activeID, at: 0)
+        }
+        guard !orderedIDs.isEmpty else { return }
+
+        let limitedIDs = Array(orderedIDs.prefix(40))
+        var hydrated: [SubsonicSong] = []
+        for songID in limitedIDs {
+            if let song = try? await SubsonicClient.shared.getSong(id: songID, config: cfg) {
+                hydrated.append(song)
+            }
+        }
+        guard !hydrated.isEmpty else { return }
+
+        let startIndex = session.trackID.flatMap { id in hydrated.firstIndex(where: { $0.id == id }) } ?? 0
+        let wasShuffle = isShuffleEnabled
+        isShuffleEnabled = false
+        play(tracks: hydrated, startingAt: startIndex)
+        isShuffleEnabled = wasShuffle
+
+        if session.positionMs > 1000 {
+            let targetSeconds = Double(session.positionMs) / 1000.0
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            seek(to: targetSeconds)
+        }
+    }
+
+    private func executeRemoteCommand(_ cmd: CodaRemoteCommand) async {
+        switch cmd.action {
+        case "play":
+            resume()
+        case "pause":
+            player.pause()
+            isPlaying = false
+            updateNowPlayingInfo()
+            syncWidgetSnapshot(forceReload: true)
+            await refreshRemoteSession()
+        case "toggle":
+            togglePlayPause()
+        case "next":
+            nextTrack()
+        case "prev":
+            previousTrack()
+        case "seek":
+            if let ms = cmd.payload?.positionMs {
+                seek(to: Double(ms) / 1000.0)
+            }
+        case "volume":
+            if let vol = cmd.payload?.volume {
+                volume = min(max(vol, 0), 1)
+                pushSessionState(claim: false)
+            }
+        case "load_queue":
+            if let ids = cmd.payload?.queueIDs, !ids.isEmpty {
+                let cfg = serverConfig
+                var songs: [SubsonicSong] = []
+                for songID in ids.prefix(40) {
+                    if let song = try? await SubsonicClient.shared.getSong(id: songID, config: cfg) {
+                        songs.append(song)
+                    }
+                }
+                if !songs.isEmpty {
+                    let startIdx = cmd.payload?.trackID.flatMap { id in songs.firstIndex(where: { $0.id == id }) } ?? 0
+                    play(tracks: songs, startingAt: startIdx)
+                }
+            }
+        default:
+            break
         }
     }
 }

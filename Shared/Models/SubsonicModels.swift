@@ -237,6 +237,10 @@ public struct SingleAlbumBody: Decodable {
     public let album: SubsonicAlbum?
 }
 
+public struct SingleSongBody: Decodable {
+    public let song: SubsonicSong?
+}
+
 public struct ArtistsBody: Decodable {
     public let artists: ArtistsIndexContainer?
     public struct ArtistsIndexContainer: Decodable {

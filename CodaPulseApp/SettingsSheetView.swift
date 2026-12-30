@@ -8,6 +8,9 @@ struct SettingsSheetView: View {
     @State private var serverURL: String = ""
     @State private var username: String = ""
     @State private var password: String = ""
+    @State private var sessionSyncURL: String = ""
+    @State private var deviceName: String = "Mac mini"
+    @State private var sessionToken: String = ""
     @State private var isTesting: Bool = false
     @State private var feedbackMessage: String?
     @State private var feedbackIsError: Bool = false
@@ -57,6 +60,36 @@ struct SettingsSheetView: View {
                         text: $password,
                         secure: true
                     )
+
+                    Divider()
+                        .background(CodaTheme.border.opacity(0.6))
+                        .padding(.vertical, 2)
+
+                    Text("SESSION SYNC / HANDOFF (OPTIONAL)")
+                        .font(CodaTheme.mono(9.5, weight: .bold))
+                        .foregroundStyle(CodaTheme.cyan)
+
+                    fieldRow(
+                        label: "SESSION SYNC URL (TERMINAL HUB)",
+                        placeholder: "http://your-hub-host:8080",
+                        text: $sessionSyncURL,
+                        secure: false
+                    )
+
+                    HStack(spacing: 10) {
+                        fieldRow(
+                            label: "DEVICE NAME",
+                            placeholder: "Mac mini",
+                            text: $deviceName,
+                            secure: false
+                        )
+                        fieldRow(
+                            label: "SESSION TOKEN (KEYCHAIN)",
+                            placeholder: "Optional",
+                            text: $sessionToken,
+                            secure: true
+                        )
+                    }
                 }
                 .padding(14)
                 .background(CodaTheme.bgStorm)
@@ -133,11 +166,14 @@ struct SettingsSheetView: View {
             }
             .padding(20)
         }
-        .frame(width: 460)
+        .frame(width: 480)
         .onAppear {
             serverURL = library.config.serverURL
             username = library.config.username
             password = library.config.password
+            sessionSyncURL = library.config.sessionSyncURL
+            deviceName = library.config.effectiveDeviceName
+            sessionToken = library.config.sessionToken
         }
     }
 
@@ -145,7 +181,11 @@ struct SettingsSheetView: View {
         CodaServerConfig(
             serverURL: serverURL.trimmingCharacters(in: .whitespacesAndNewlines),
             username: username.trimmingCharacters(in: .whitespacesAndNewlines),
-            password: password
+            password: password,
+            sessionSyncURL: sessionSyncURL.trimmingCharacters(in: .whitespacesAndNewlines),
+            deviceName: deviceName.trimmingCharacters(in: .whitespacesAndNewlines),
+            deviceID: library.config.deviceID,
+            sessionToken: sessionToken.trimmingCharacters(in: .whitespacesAndNewlines)
         )
     }
 

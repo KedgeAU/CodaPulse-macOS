@@ -39,15 +39,54 @@ public struct CodaServerConfig: Equatable, Sendable {
     public var serverURL: String
     public var username: String
     public var password: String
+    public var sessionSyncURL: String
+    public var deviceName: String
+    public var deviceID: String
+    public var sessionToken: String
 
-    public init(serverURL: String = "", username: String = "", password: String = "") {
+    public init(
+        serverURL: String = "",
+        username: String = "",
+        password: String = "",
+        sessionSyncURL: String = "",
+        deviceName: String = "Mac mini",
+        deviceID: String = "",
+        sessionToken: String = ""
+    ) {
         self.serverURL = serverURL
         self.username = username
         self.password = password
+        self.sessionSyncURL = sessionSyncURL
+        self.deviceName = deviceName
+        self.deviceID = deviceID
+        self.sessionToken = sessionToken
     }
 
     public var normalizedBaseURL: URL? {
-        let trimmed = serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        Self.normalizeHTTPURL(serverURL)
+    }
+
+    public var normalizedSessionSyncURL: URL? {
+        Self.normalizeHTTPURL(sessionSyncURL)
+    }
+
+    public var isConfigured: Bool {
+        normalizedBaseURL != nil
+            && !username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !password.isEmpty
+    }
+
+    public var isSessionSyncEnabled: Bool {
+        normalizedSessionSyncURL != nil
+    }
+
+    public var effectiveDeviceName: String {
+        let trimmed = deviceName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "Mac mini" : trimmed
+    }
+
+    private static func normalizeHTTPURL(_ raw: String) -> URL? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
         let cleaned = trimmed.hasSuffix("/") ? String(trimmed.dropLast()) : trimmed
         guard let url = URL(string: cleaned),
@@ -58,12 +97,6 @@ public struct CodaServerConfig: Equatable, Sendable {
         }
         return url
     }
-
-    public var isConfigured: Bool {
-        normalizedBaseURL != nil
-            && !username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && !password.isEmpty
-    }
 }
 
 public final class CodaSharedStore: @unchecked Sendable {
@@ -72,12 +105,16 @@ public final class CodaSharedStore: @unchecked Sendable {
     private enum Keys {
         static let serverURL = "coda.serverURL"
         static let username = "coda.username"
+        static let sessionSyncURL = "coda.sessionSyncURL"
+        static let deviceName = "coda.deviceName"
+        static let deviceID = "coda.deviceID"
         static let playbackSnapshot = "coda.playbackSnapshot"
         static let pendingCommand = "coda.pendingCommand"
     }
 
     private enum KeychainKeys {
         static let password = "navidrome_password"
+        static let sessionToken = "coda_session_sync_token"
     }
 
     private let defaults: UserDefaults
@@ -124,23 +161,58 @@ public final class CodaSharedStore: @unchecked Sendable {
         return coverCacheDirectory.appendingPathComponent("\(safeName).jpg")
     }
 
-    // MARK: - Server Config
+    private func ensureDeviceID() -> String {
+        if let existing = defaults.string(forKey: Keys.deviceID), !existing.isEmpty {
+            return existing
+        }
+        let generated = "mac-\(UUID().uuidString.prefix(8).lowercased())"
+        defaults.set(generated, forKey: Keys.deviceID)
+        return generated
+    }
+
+    // MARK: - Server & Session Config
 
     public func loadConfig() -> CodaServerConfig {
         let url = defaults.string(forKey: Keys.serverURL) ?? ""
         let user = defaults.string(forKey: Keys.username) ?? ""
         let pass = keychain.read(account: KeychainKeys.password) ?? ""
-        return CodaServerConfig(serverURL: url, username: user, password: pass)
+        let syncURL = defaults.string(forKey: Keys.sessionSyncURL) ?? ""
+        let devName = defaults.string(forKey: Keys.deviceName) ?? "Mac mini"
+        let devID = ensureDeviceID()
+        let syncToken = keychain.read(account: KeychainKeys.sessionToken) ?? ""
+        return CodaServerConfig(
+            serverURL: url,
+            username: user,
+            password: pass,
+            sessionSyncURL: syncURL,
+            deviceName: devName,
+            deviceID: devID,
+            sessionToken: syncToken
+        )
     }
 
     public func saveConfig(_ config: CodaServerConfig) throws {
         defaults.set(config.serverURL.trimmingCharacters(in: .whitespacesAndNewlines), forKey: Keys.serverURL)
         defaults.set(config.username.trimmingCharacters(in: .whitespacesAndNewlines), forKey: Keys.username)
+        defaults.set(config.sessionSyncURL.trimmingCharacters(in: .whitespacesAndNewlines), forKey: Keys.sessionSyncURL)
+        defaults.set(config.effectiveDeviceName, forKey: Keys.deviceName)
+        if !config.deviceID.isEmpty {
+            defaults.set(config.deviceID, forKey: Keys.deviceID)
+        } else {
+            _ = ensureDeviceID()
+        }
 
         if config.password.isEmpty {
             keychain.delete(account: KeychainKeys.password)
         } else {
             try keychain.save(config.password, account: KeychainKeys.password)
+        }
+
+        let trimmedToken = config.sessionToken.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmedToken.isEmpty {
+            keychain.delete(account: KeychainKeys.sessionToken)
+        } else {
+            try keychain.save(trimmedToken, account: KeychainKeys.sessionToken)
         }
     }
 
@@ -179,7 +251,6 @@ public final class CodaSharedStore: @unchecked Sendable {
             return nil
         }
         defaults.removeObject(forKey: Keys.pendingCommand)
-        // Ignore stale commands older than 30 seconds
         guard Date().timeIntervalSince1970 - envelope.timestamp < 30 else { return nil }
         return envelope.command
     }

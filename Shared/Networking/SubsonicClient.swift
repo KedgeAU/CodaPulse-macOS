@@ -183,6 +183,17 @@ public final class SubsonicClient: Sendable {
         return album
     }
 
+    public func getSong(id: String, config: CodaServerConfig) async throws -> SubsonicSong {
+        let body = try await request(
+            endpoint: "getSong",
+            config: config,
+            params: ["id": id],
+            as: SingleSongBody.self
+        )
+        guard let song = body.song else { throw SubsonicError.decodingFailed }
+        return song
+    }
+
     public func getArtists(config: CodaServerConfig) async throws -> [SubsonicArtist] {
         let body = try await request(
             endpoint: "getArtists",
