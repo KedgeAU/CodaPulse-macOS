@@ -58,6 +58,15 @@ public struct PlaybackSnapshot: Codable, Equatable, Sendable {
         return min(max(estimatedElapsed / duration, 0), 1)
     }
 
+    /// Short codec label (e.g. "FLAC", "MP3", "AAC") for compact widget badges.
+    public var codecBadge: String {
+        let first = audioSpec
+            .components(separatedBy: "•")
+            .first?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return first.isEmpty ? "AUDIO" : first.uppercased()
+    }
+
     public static let sample = PlaybackSnapshot(
         trackID: "sample-1",
         title: "Midnight Telemetry",

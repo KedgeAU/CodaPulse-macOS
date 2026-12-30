@@ -196,10 +196,11 @@ struct CodaPulseWidgetView: View {
 
                     Spacer()
 
-                    Text(snapshot.audioSpec)
-                        .font(CodaTheme.mono(8, weight: .semibold))
+                    Text(snapshot.codecBadge)
+                        .font(CodaTheme.mono(8.5, weight: .bold))
                         .foregroundStyle(CodaTheme.purple)
                         .lineLimit(1)
+                        .fixedSize()
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

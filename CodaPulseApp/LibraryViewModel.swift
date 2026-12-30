@@ -155,6 +155,56 @@ final class LibraryViewModel: ObservableObject {
         }
     }
 
+    func navigateToAlbum(id: String?, name: String?) async {
+        guard config.isConfigured else { return }
+        selectedSection = .albums
+        selectedArtistDetail = nil
+        selectedPlaylistDetail = nil
+
+        let resolvedID: String?
+        if let id, !id.isEmpty {
+            resolvedID = id
+        } else if let name, !name.isEmpty {
+            resolvedID = albums.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame })?.id
+        } else {
+            resolvedID = nil
+        }
+
+        guard let targetID = resolvedID else { return }
+        isLoading = true
+        defer { isLoading = false }
+        if let full = try? await client.getAlbum(id: targetID, config: config) {
+            selectedAlbumDetail = full
+            if let cover = full.coverArt {
+                prefetchCovers(ids: [cover])
+            }
+        }
+    }
+
+    func navigateToArtist(id: String?, name: String?) async {
+        guard config.isConfigured else { return }
+        selectedSection = .artists
+        selectedAlbumDetail = nil
+        selectedPlaylistDetail = nil
+
+        let resolvedID: String?
+        if let id, !id.isEmpty {
+            resolvedID = id
+        } else if let name, !name.isEmpty {
+            resolvedID = artists.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame })?.id
+        } else {
+            resolvedID = nil
+        }
+
+        guard let targetID = resolvedID else { return }
+        isLoading = true
+        defer { isLoading = false }
+        if let full = try? await client.getArtist(id: targetID, config: config) {
+            selectedArtistDetail = full
+            prefetchCovers(ids: (full.album ?? []).compactMap(\.coverArt))
+        }
+    }
+
     func performSearch() async {
         let trimmed = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, config.isConfigured else {

@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct MainWindowView: View {
@@ -9,6 +10,9 @@ struct MainWindowView: View {
         ZStack {
             RadialMicroDashBackground()
                 .ignoresSafeArea()
+
+            WindowChromeConfigurator()
+                .frame(width: 0, height: 0)
 
             HStack(spacing: 0) {
                 sidebar
@@ -60,7 +64,7 @@ struct MainWindowView: View {
                 }
             }
             .padding(.horizontal, 12)
-            .padding(.top, 14)
+            .padding(.top, 26)
 
             VStack(spacing: 4) {
                 ForEach(SidebarSection.allCases, id: \.self) { section in
@@ -214,22 +218,39 @@ struct MainWindowView: View {
                         }
                     }
 
-                    // Track Title / Artist / Album
+                    // Track Title / Clickable Artist / Clickable Album
                     VStack(alignment: .leading, spacing: 4) {
                         Text(track?.title ?? "Nothing Playing")
                             .font(CodaTheme.mono(21, weight: .bold))
                             .foregroundStyle(CodaTheme.textPrimary)
                             .lineLimit(2)
 
-                        Text(track?.displayArtist ?? (library.config.isConfigured ? "Pick a track from Albums, Playlists, or Search" : "Open Settings to connect your Navidrome server"))
-                            .font(CodaTheme.mono(13, weight: .semibold))
-                            .foregroundStyle(CodaTheme.purple)
-                            .lineLimit(1)
-
                         if let track {
-                            Text(track.displayAlbum)
-                                .font(CodaTheme.mono(11, weight: .regular))
-                                .foregroundStyle(CodaTheme.textSecondary)
+                            HoverLinkButton(
+                                text: track.displayArtist,
+                                font: CodaTheme.mono(13, weight: .semibold),
+                                normalColor: CodaTheme.purple,
+                                hoverColor: CodaTheme.cyan
+                            ) {
+                                Task {
+                                    await library.navigateToArtist(id: track.artistId, name: track.artist)
+                                }
+                            }
+
+                            HoverLinkButton(
+                                text: track.displayAlbum,
+                                font: CodaTheme.mono(11, weight: .regular),
+                                normalColor: CodaTheme.textSecondary,
+                                hoverColor: CodaTheme.textPrimary
+                            ) {
+                                Task {
+                                    await library.navigateToAlbum(id: track.albumId, name: track.album)
+                                }
+                            }
+                        } else {
+                            Text(library.config.isConfigured ? "Pick a track from Albums, Playlists, or Search" : "Open Settings to connect your Navidrome server")
+                                .font(CodaTheme.mono(13, weight: .semibold))
+                                .foregroundStyle(CodaTheme.purple)
                                 .lineLimit(1)
                         }
                     }
@@ -356,51 +377,78 @@ struct MainWindowView: View {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(spacing: 5) {
                         ForEach(Array(player.upNextTracks.prefix(6).enumerated()), id: \.element.id) { idx, nextSong in
-                            Button {
-                                player.jumpToQueueTrack(nextSong)
-                            } label: {
-                                HStack(spacing: 10) {
+                            HStack(spacing: 10) {
+                                Button {
+                                    player.jumpToQueueTrack(nextSong)
+                                } label: {
                                     Text(String(format: "%02d", idx + 1))
                                         .font(CodaTheme.mono(10, weight: .semibold))
                                         .foregroundStyle(CodaTheme.textMuted)
                                         .frame(width: 22, alignment: .leading)
+                                }
+                                .buttonStyle(.plain)
 
-                                    VStack(alignment: .leading, spacing: 1) {
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Button {
+                                        player.jumpToQueueTrack(nextSong)
+                                    } label: {
                                         Text(nextSong.title)
                                             .font(CodaTheme.mono(11, weight: .semibold))
                                             .foregroundStyle(CodaTheme.textPrimary)
                                             .lineLimit(1)
-                                        Text("\(nextSong.displayArtist) • \(nextSong.displayAlbum)")
-                                            .font(CodaTheme.mono(9.5, weight: .regular))
-                                            .foregroundStyle(CodaTheme.textSecondary)
-                                            .lineLimit(1)
                                     }
+                                    .buttonStyle(.plain)
 
-                                    Spacer()
-
-                                    Text(nextSong.suffix?.uppercased() ?? "")
-                                        .font(CodaTheme.mono(9, weight: .bold))
-                                        .foregroundStyle(CodaTheme.cyan)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(CodaTheme.bgDeep.opacity(0.7))
-                                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-
-                                    Text(nextSong.formattedDuration)
-                                        .font(CodaTheme.mono(10, weight: .medium))
-                                        .foregroundStyle(CodaTheme.textMuted)
-                                        .frame(width: 38, alignment: .trailing)
+                                    HStack(spacing: 4) {
+                                        HoverLinkButton(
+                                            text: nextSong.displayArtist,
+                                            font: CodaTheme.mono(9.5, weight: .regular),
+                                            normalColor: CodaTheme.textSecondary,
+                                            hoverColor: CodaTheme.cyan
+                                        ) {
+                                            Task {
+                                                await library.navigateToArtist(id: nextSong.artistId, name: nextSong.artist)
+                                            }
+                                        }
+                                        Text("•")
+                                            .font(CodaTheme.mono(9.5, weight: .regular))
+                                            .foregroundStyle(CodaTheme.textMuted)
+                                        HoverLinkButton(
+                                            text: nextSong.displayAlbum,
+                                            font: CodaTheme.mono(9.5, weight: .regular),
+                                            normalColor: CodaTheme.textSecondary,
+                                            hoverColor: CodaTheme.textPrimary
+                                        ) {
+                                            Task {
+                                                await library.navigateToAlbum(id: nextSong.albumId, name: nextSong.album)
+                                            }
+                                        }
+                                    }
                                 }
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 7)
-                                .background(CodaTheme.panel.opacity(0.85))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .strokeBorder(CodaTheme.border.opacity(0.55), lineWidth: 0.6)
-                                )
-                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+                                Spacer()
+
+                                Text(nextSong.suffix?.uppercased() ?? "")
+                                    .font(CodaTheme.mono(9, weight: .bold))
+                                    .foregroundStyle(CodaTheme.cyan)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(CodaTheme.bgDeep.opacity(0.7))
+                                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+
+                                Text(nextSong.formattedDuration)
+                                    .font(CodaTheme.mono(10, weight: .medium))
+                                    .foregroundStyle(CodaTheme.textMuted)
+                                    .frame(width: 38, alignment: .trailing)
                             }
-                            .buttonStyle(.plain)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(CodaTheme.panel.opacity(0.85))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .strokeBorder(CodaTheme.border.opacity(0.55), lineWidth: 0.6)
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                         }
                     }
                 }
@@ -857,5 +905,58 @@ struct MainWindowView: View {
                 }
             }
         }
+    }
+}
+
+private struct HoverLinkButton: View {
+    let text: String
+    let font: Font
+    let normalColor: Color
+    let hoverColor: Color
+    let action: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(text)
+                .font(font)
+                .foregroundStyle(isHovered ? hoverColor : normalColor)
+                .underline(isHovered, color: hoverColor.opacity(0.85))
+                .lineLimit(1)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering in
+            isHovered = hovering
+            if hovering {
+                NSCursor.pointingHand.set()
+            } else {
+                NSCursor.arrow.set()
+            }
+        }
+    }
+}
+
+private struct WindowChromeConfigurator: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async {
+            configure(window: view.window)
+        }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        DispatchQueue.main.async {
+            configure(window: nsView.window)
+        }
+    }
+
+    private func configure(window: NSWindow?) {
+        guard let window else { return }
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.isMovableByWindowBackground = true
+        window.backgroundColor = NSColor(CodaTheme.bgDeep)
     }
 }
