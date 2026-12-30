@@ -63,6 +63,7 @@ struct CodaPulseWidgetView: View {
                 .allowsHitTesting(false)
         }
         .foregroundStyle(CodaTheme.textPrimary)
+        .unredacted()
         .containerBackground(for: .widget) {
             CodaTheme.backgroundGradient
         }
@@ -243,7 +244,7 @@ struct CodaPulseWidgetView: View {
 }
 
 struct CodaPulseNowPlayingWidget: Widget {
-    let kind: String = "au.kedge.codapulse.nowplaying"
+    let kind: String = CodaConstants.nowPlayingWidgetKind
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: NowPlayingProvider()) { entry in

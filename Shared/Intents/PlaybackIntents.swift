@@ -26,7 +26,7 @@ public struct TogglePlayPauseIntent: AppIntent {
             CodaSharedStore.shared.savePlaybackSnapshot(snapshot)
         }
         CodaSharedStore.shared.enqueueRemoteCommand(.togglePlayPause)
-        WidgetCenter.shared.reloadAllTimelines()
+        WidgetCenter.shared.reloadTimelines(ofKind: CodaConstants.nowPlayingWidgetKind)
         return .result()
     }
 }
@@ -39,7 +39,7 @@ public struct NextTrackIntent: AppIntent {
 
     public func perform() async throws -> some IntentResult {
         CodaSharedStore.shared.enqueueRemoteCommand(.nextTrack)
-        WidgetCenter.shared.reloadAllTimelines()
+        WidgetCenter.shared.reloadTimelines(ofKind: CodaConstants.nowPlayingWidgetKind)
         return .result()
     }
 }
@@ -52,7 +52,7 @@ public struct PreviousTrackIntent: AppIntent {
 
     public func perform() async throws -> some IntentResult {
         CodaSharedStore.shared.enqueueRemoteCommand(.previousTrack)
-        WidgetCenter.shared.reloadAllTimelines()
+        WidgetCenter.shared.reloadTimelines(ofKind: CodaConstants.nowPlayingWidgetKind)
         return .result()
     }
 }

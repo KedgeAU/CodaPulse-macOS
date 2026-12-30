@@ -1,11 +1,38 @@
 import Foundation
 
 public enum CodaConstants {
-    public static let appGroupID = "group.au.kedge.codapulse"
+    public static let fallbackGroupSuffix = "au.kedge.codapulse"
     public static let keychainService = "au.kedge.codapulse"
+    public static let nowPlayingWidgetKind = "au.kedge.codapulse.nowplaying"
     public static let subsonicAPIVersion = "1.16.1"
     public static let subsonicClientName = "CodaPulse"
     public static let darwinCommandNotification = "au.kedge.codapulse.remoteCommand"
+
+    /// Resolves `AppGroupID` from `Info.plist` (`$(TeamIdentifierPrefix)au.kedge.codapulse`) at runtime.
+    public static let appGroupID: String = {
+        if let raw = Bundle.main.object(forInfoDictionaryKey: "AppGroupID") as? String {
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty && !trimmed.contains("$(") {
+                return trimmed
+            }
+        }
+        return fallbackGroupSuffix
+    }()
+
+    /// True when `appGroupID` was expanded with an Apple Team ID prefix (e.g. `<TEAMID>.au.kedge.codapulse`).
+    public static var hasResolvedTeamPrefix: Bool {
+        appGroupID.hasSuffix(".\(fallbackGroupSuffix)") && appGroupID.count > fallbackGroupSuffix.count + 1
+    }
+
+    /// Shared Keychain access group matching `$(AppIdentifierPrefix)au.kedge.codapulse` when signed with a Team ID.
+    public static var keychainAccessGroup: String? {
+        hasResolvedTeamPrefix ? appGroupID : nil
+    }
+
+    /// Shared App Group container URL if the sandbox container is available.
+    public static var appGroupContainerURL: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID)
+    }
 }
 
 public struct CodaServerConfig: Equatable, Sendable {
@@ -57,15 +84,22 @@ public final class CodaSharedStore: @unchecked Sendable {
     private let keychain: KeychainStore
 
     public init(
-        defaults: UserDefaults? = UserDefaults(suiteName: CodaConstants.appGroupID),
+        defaults: UserDefaults? = nil,
         keychain: KeychainStore = .shared
     ) {
-        self.defaults = defaults ?? .standard
+        if let provided = defaults {
+            self.defaults = provided
+        } else if CodaConstants.appGroupContainerURL != nil,
+                  let groupDefaults = UserDefaults(suiteName: CodaConstants.appGroupID) {
+            self.defaults = groupDefaults
+        } else {
+            self.defaults = .standard
+        }
         self.keychain = keychain
     }
 
     public var sharedContainerDirectory: URL {
-        if let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: CodaConstants.appGroupID) {
+        if let groupURL = CodaConstants.appGroupContainerURL {
             return groupURL
         }
         let fallback = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
@@ -77,6 +111,12 @@ public final class CodaSharedStore: @unchecked Sendable {
         let dir = sharedContainerDirectory.appendingPathComponent("CoverArtCache", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
+    }
+
+    private var snapshotFileURL: URL {
+        let dir = sharedContainerDirectory.appendingPathComponent("State", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("playback_snapshot.json")
     }
 
     public func coverArtFileURL(for coverArtID: String) -> URL {
@@ -96,7 +136,6 @@ public final class CodaSharedStore: @unchecked Sendable {
     public func saveConfig(_ config: CodaServerConfig) throws {
         defaults.set(config.serverURL.trimmingCharacters(in: .whitespacesAndNewlines), forKey: Keys.serverURL)
         defaults.set(config.username.trimmingCharacters(in: .whitespacesAndNewlines), forKey: Keys.username)
-        defaults.synchronize()
 
         if config.password.isEmpty {
             keychain.delete(account: KeychainKeys.password)
@@ -110,10 +149,14 @@ public final class CodaSharedStore: @unchecked Sendable {
     public func savePlaybackSnapshot(_ snapshot: PlaybackSnapshot) {
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         defaults.set(data, forKey: Keys.playbackSnapshot)
-        defaults.synchronize()
+        try? data.write(to: snapshotFileURL, options: .atomic)
     }
 
     public func loadPlaybackSnapshot() -> PlaybackSnapshot? {
+        if let fileData = try? Data(contentsOf: snapshotFileURL),
+           let decoded = try? JSONDecoder().decode(PlaybackSnapshot.self, from: fileData) {
+            return decoded
+        }
         guard let data = defaults.data(forKey: Keys.playbackSnapshot) else { return nil }
         return try? JSONDecoder().decode(PlaybackSnapshot.self, from: data)
     }
@@ -124,7 +167,6 @@ public final class CodaSharedStore: @unchecked Sendable {
         let envelope = WidgetCommandEnvelope(command: command, timestamp: Date().timeIntervalSince1970)
         if let data = try? JSONEncoder().encode(envelope) {
             defaults.set(data, forKey: Keys.pendingCommand)
-            defaults.synchronize()
         }
         let center = CFNotificationCenterGetDarwinNotifyCenter()
         let name = CFNotificationName(CodaConstants.darwinCommandNotification as CFString)
@@ -137,7 +179,6 @@ public final class CodaSharedStore: @unchecked Sendable {
             return nil
         }
         defaults.removeObject(forKey: Keys.pendingCommand)
-        defaults.synchronize()
         // Ignore stale commands older than 30 seconds
         guard Date().timeIntervalSince1970 - envelope.timestamp < 30 else { return nil }
         return envelope.command

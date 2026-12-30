@@ -33,7 +33,7 @@ enum ConnectionStatus: Equatable {
         switch self {
         case .unconfigured: return "Not Configured"
         case .connecting: return "Connecting..."
-        case .connected(let ver): return "Connected • v\(ver)"
+        case .connected: return "Connected"
         case .error(let msg): return msg
         }
     }

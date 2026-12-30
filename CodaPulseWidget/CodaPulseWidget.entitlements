@@ -6,9 +6,13 @@
 	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.au.kedge.codapulse</string>
+		<string>$(TeamIdentifierPrefix)au.kedge.codapulse</string>
 	</array>
 	<key>com.apple.security.network.client</key>
 	<true/>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)au.kedge.codapulse</string>
+	</array>
 </dict>
 </plist>

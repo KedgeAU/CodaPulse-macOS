@@ -8,7 +8,7 @@ Native macOS Navidrome desktop music player and interactive WidgetKit companion 
 - **Native macOS Playback**: `AVQueuePlayer` streaming, local cover art disk caching in the shared App Group container, audio format/sample-rate/bitrate readout, interactive waveform seek bar, shuffle/repeat/volume, and Up Next queue strip.
 - **System Integration**: `MPNowPlayingInfoCenter` metadata + artwork and `MPRemoteCommandCenter` keyboard media key support.
 - **Interactive WidgetKit Extension**: `systemMedium` and `systemSmall` Now Playing widgets with `AppIntent`-powered play/pause, previous, and next controls synced via App Group + Darwin notifications.
-- **Public-Repo Safe**: Zero hardcoded server URLs, usernames, passwords, IPs, or hostnames. Server URL and username live in App Group `UserDefaults` (`group.au.kedge.codapulse`), and the password lives in macOS Keychain.
+- **Public-Repo Safe**: Zero hardcoded server URLs, usernames, passwords, IPs, or hostnames. Server URL and username live in the Team-ID-prefixed App Group `UserDefaults` (`$(TeamIdentifierPrefix)au.kedge.codapulse`, resolved from `Info.plist` at runtime), and the password lives in macOS Keychain.
 
 ## Build
 

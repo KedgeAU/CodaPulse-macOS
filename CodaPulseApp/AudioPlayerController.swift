@@ -193,7 +193,7 @@ final class AudioPlayerController: ObservableObject {
         player.seek(to: cmTime, toleranceBefore: .zero, toleranceAfter: .zero)
         elapsedTime = clamped
         updateNowPlayingInfo()
-        syncWidgetSnapshot(forceReload: false)
+        syncWidgetSnapshot(forceReload: true)
     }
 
     func toggleShuffle() {
@@ -437,7 +437,7 @@ final class AudioPlayerController: ObservableObject {
         CodaSharedStore.shared.savePlaybackSnapshot(snapshot)
         lastWidgetSyncTime = Date()
         if forceReload {
-            WidgetCenter.shared.reloadAllTimelines()
+            WidgetCenter.shared.reloadTimelines(ofKind: CodaConstants.nowPlayingWidgetKind)
         }
     }
 
