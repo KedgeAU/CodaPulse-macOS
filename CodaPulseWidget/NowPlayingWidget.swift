@@ -6,16 +6,29 @@ struct NowPlayingEntry: TimelineEntry {
     let date: Date
     let snapshot: PlaybackSnapshot?
     let coverURL: URL?
+    let theme: CodaThemePreset
 }
 
 struct NowPlayingProvider: TimelineProvider {
     func placeholder(in context: Context) -> NowPlayingEntry {
-        NowPlayingEntry(date: Date(), snapshot: .sample, coverURL: nil)
+        NowPlayingEntry(
+            date: Date(),
+            snapshot: .sample,
+            coverURL: nil,
+            theme: CodaSharedStore.shared.loadThemePreset()
+        )
     }
 
     func getSnapshot(in context: Context, completion: @escaping (NowPlayingEntry) -> Void) {
         if context.isPreview {
-            completion(NowPlayingEntry(date: Date(), snapshot: .sample, coverURL: nil))
+            completion(
+                NowPlayingEntry(
+                    date: Date(),
+                    snapshot: .sample,
+                    coverURL: nil,
+                    theme: CodaSharedStore.shared.loadThemePreset()
+                )
+            )
             return
         }
         completion(loadCurrentEntry())
@@ -28,6 +41,8 @@ struct NowPlayingProvider: TimelineProvider {
     }
 
     private func loadCurrentEntry() -> NowPlayingEntry {
+        let theme = CodaSharedStore.shared.loadThemePreset()
+        CodaTheme.activePreset = theme
         let snapshot = CodaSharedStore.shared.loadPlaybackSnapshot()
         let coverURL: URL?
         if let coverID = snapshot?.coverArtID, !coverID.isEmpty {
@@ -36,7 +51,7 @@ struct NowPlayingProvider: TimelineProvider {
         } else {
             coverURL = nil
         }
-        return NowPlayingEntry(date: Date(), snapshot: snapshot, coverURL: coverURL)
+        return NowPlayingEntry(date: Date(), snapshot: snapshot, coverURL: coverURL, theme: theme)
     }
 }
 
@@ -45,6 +60,7 @@ struct CodaPulseWidgetView: View {
     let entry: NowPlayingEntry
 
     var body: some View {
+        let _ = { CodaTheme.activePreset = entry.theme }()
         ZStack {
             if let snapshot = entry.snapshot {
                 if family == .systemMedium {
@@ -57,8 +73,13 @@ struct CodaPulseWidgetView: View {
             }
 
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(CodaTheme.edgeGlowGradient.opacity(0.55), lineWidth: 1.25)
-                .shadow(color: CodaTheme.purple.opacity(0.3), radius: 6)
+                .strokeBorder(
+                    CodaTheme.isBasalt
+                        ? AnyShapeStyle(CodaTheme.border)
+                        : AnyShapeStyle(CodaTheme.edgeGlowGradient.opacity(0.55)),
+                    lineWidth: CodaTheme.isBasalt ? 1 : 1.25
+                )
+                .shadow(color: CodaTheme.purple.opacity(0.3), radius: CodaTheme.glowRadius(6))
                 .padding(1)
                 .allowsHitTesting(false)
         }
@@ -80,14 +101,14 @@ struct CodaPulseWidgetView: View {
                         .font(CodaTheme.mono(7.5, weight: .bold))
                         .foregroundStyle(CodaTheme.cyan)
                     Text(snapshot.title)
-                        .font(CodaTheme.mono(10.5, weight: .bold))
+                        .font(CodaTheme.heading(10.5, weight: .bold))
                         .foregroundStyle(CodaTheme.textPrimary)
                         .lineLimit(2)
                 }
             }
 
             Text(snapshot.artist)
-                .font(CodaTheme.mono(9.5, weight: .medium))
+                .font(CodaTheme.body(9.5, weight: .medium))
                 .foregroundStyle(CodaTheme.purple)
                 .lineLimit(1)
 
@@ -140,12 +161,12 @@ struct CodaPulseWidgetView: View {
                 }
 
                 Text(snapshot.title)
-                    .font(CodaTheme.mono(13, weight: .bold))
+                    .font(CodaTheme.heading(13, weight: .bold))
                     .foregroundStyle(CodaTheme.textPrimary)
                     .lineLimit(1)
 
                 Text("\(snapshot.artist) • \(snapshot.album)")
-                    .font(CodaTheme.mono(10, weight: .medium))
+                    .font(CodaTheme.body(10, weight: .medium))
                     .foregroundStyle(CodaTheme.textSecondary)
                     .lineLimit(1)
 

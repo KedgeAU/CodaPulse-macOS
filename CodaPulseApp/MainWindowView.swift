@@ -4,9 +4,11 @@ import SwiftUI
 struct MainWindowView: View {
     @StateObject private var player = AudioPlayerController()
     @StateObject private var library = LibraryViewModel()
+    @ObservedObject private var themeStore = CodaThemeStore.shared
     @State private var showingSettings = false
 
     var body: some View {
+        let _ = themeStore.preset
         ZStack {
             RadialMicroDashBackground()
                 .ignoresSafeArea()
@@ -22,7 +24,12 @@ struct MainWindowView: View {
             }
             .overlay(
                 RoundedRectangle(cornerRadius: 0)
-                    .strokeBorder(CodaTheme.edgeGlowGradient.opacity(0.32), lineWidth: 1.5)
+                    .strokeBorder(
+                        CodaTheme.isBasalt
+                            ? AnyShapeStyle(CodaTheme.border)
+                            : AnyShapeStyle(CodaTheme.edgeGlowGradient.opacity(0.32)),
+                        lineWidth: CodaTheme.isBasalt ? 1 : 1.5
+                    )
                     .allowsHitTesting(false)
             )
         }
@@ -56,7 +63,7 @@ struct MainWindowView: View {
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text("CodaPulse")
-                        .font(CodaTheme.mono(13, weight: .bold))
+                        .font(CodaTheme.heading(13, weight: .bold))
                         .foregroundStyle(CodaTheme.textPrimary)
                     Text("NAVIDROME")
                         .font(CodaTheme.mono(8.5, weight: .semibold))
@@ -84,7 +91,7 @@ struct MainWindowView: View {
                         Circle()
                             .fill(library.connectionStatus.dotColor)
                             .frame(width: 7, height: 7)
-                            .shadow(color: library.connectionStatus.dotColor.opacity(0.75), radius: 3)
+                            .shadow(color: library.connectionStatus.dotColor.opacity(0.75), radius: CodaTheme.glowRadius(3))
                         Text(library.connectionStatus.label)
                             .font(CodaTheme.mono(9.5, weight: .semibold))
                             .foregroundStyle(CodaTheme.textSecondary)
@@ -184,8 +191,8 @@ struct MainWindowView: View {
             HStack(alignment: .center, spacing: 22) {
                 CodaCoverArtImage(fileURL: player.currentCoverURL, cornerRadius: 16, iconSize: 48)
                     .frame(width: 220, height: 220)
-                    .shadow(color: CodaTheme.purple.opacity(0.24), radius: 18, x: -4, y: 6)
-                    .shadow(color: CodaTheme.cyan.opacity(0.18), radius: 18, x: 4, y: 6)
+                    .shadow(color: CodaTheme.purple.opacity(0.24), radius: CodaTheme.glowRadius(18), x: -4, y: 6)
+                    .shadow(color: CodaTheme.cyan.opacity(0.18), radius: CodaTheme.glowRadius(18), x: 4, y: 6)
 
                 VStack(alignment: .leading, spacing: 12) {
                     // Audio Format & Bitrate Badge + Like
@@ -225,14 +232,14 @@ struct MainWindowView: View {
                     // Track Title / Clickable Artist / Clickable Album
                     VStack(alignment: .leading, spacing: 4) {
                         Text(track?.title ?? "Nothing Playing")
-                            .font(CodaTheme.mono(21, weight: .bold))
+                            .font(CodaTheme.heading(21, weight: .bold))
                             .foregroundStyle(CodaTheme.textPrimary)
                             .lineLimit(2)
 
                         if let track {
                             HoverLinkButton(
                                 text: track.displayArtist,
-                                font: CodaTheme.mono(13, weight: .semibold),
+                                font: CodaTheme.body(13, weight: .semibold),
                                 normalColor: CodaTheme.purple,
                                 hoverColor: CodaTheme.cyan
                             ) {
@@ -290,7 +297,7 @@ struct MainWindowView: View {
                                 Circle()
                                     .fill(CodaTheme.edgeGlowGradient)
                                     .frame(width: 42, height: 42)
-                                    .shadow(color: CodaTheme.purple.opacity(0.45), radius: 8)
+                                    .shadow(color: CodaTheme.purple.opacity(0.45), radius: CodaTheme.glowRadius(8))
                                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
                                     .font(.system(size: 16, weight: .bold))
                                     .foregroundStyle(CodaTheme.bgDeep)
@@ -473,7 +480,7 @@ struct MainWindowView: View {
             Circle()
                 .fill(remote.isPlaying ? CodaTheme.green : CodaTheme.amber)
                 .frame(width: 7, height: 7)
-                .shadow(color: (remote.isPlaying ? CodaTheme.green : CodaTheme.amber).opacity(0.75), radius: 3)
+                .shadow(color: (remote.isPlaying ? CodaTheme.green : CodaTheme.amber).opacity(0.75), radius: CodaTheme.glowRadius(3))
 
             VStack(alignment: .leading, spacing: 1) {
                 Text("Playing on \(remote.activeDeviceName)")
@@ -1076,7 +1083,7 @@ private struct ArtistArtworkTile: View {
                                 Circle()
                                     .strokeBorder(CodaTheme.edgeGlowGradient.opacity(0.6), lineWidth: 1.1)
                             )
-                            .shadow(color: CodaTheme.purple.opacity(0.22), radius: 8)
+                            .shadow(color: CodaTheme.purple.opacity(0.22), radius: CodaTheme.glowRadius(8))
 
                         if initials.isEmpty {
                             Image(systemName: "music.mic")

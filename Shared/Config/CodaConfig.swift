@@ -110,6 +110,7 @@ public final class CodaSharedStore: @unchecked Sendable {
         static let deviceID = "coda.deviceID"
         static let playbackSnapshot = "coda.playbackSnapshot"
         static let pendingCommand = "coda.pendingCommand"
+        static let themePreset = "coda.themePreset"
     }
 
     private enum KeychainKeys {
@@ -154,6 +155,12 @@ public final class CodaSharedStore: @unchecked Sendable {
         let dir = sharedContainerDirectory.appendingPathComponent("State", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("playback_snapshot.json")
+    }
+
+    private var themeFileURL: URL {
+        let dir = sharedContainerDirectory.appendingPathComponent("State", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("theme_preset.txt")
     }
 
     public func coverArtFileURL(for coverArtID: String) -> URL {
@@ -214,6 +221,26 @@ public final class CodaSharedStore: @unchecked Sendable {
         } else {
             try keychain.save(trimmedToken, account: KeychainKeys.sessionToken)
         }
+    }
+
+    // MARK: - Shared Theme Preset (Host App <-> WidgetKit)
+
+    public func loadThemePreset() -> CodaThemePreset {
+        if let raw = try? String(contentsOf: themeFileURL, encoding: .utf8)
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+           let parsed = CodaThemePreset(rawValue: raw) {
+            return parsed
+        }
+        if let raw = defaults.string(forKey: Keys.themePreset),
+           let parsed = CodaThemePreset(rawValue: raw) {
+            return parsed
+        }
+        return .tokyoStorm
+    }
+
+    public func saveThemePreset(_ preset: CodaThemePreset) {
+        defaults.set(preset.rawValue, forKey: Keys.themePreset)
+        try? preset.rawValue.write(to: themeFileURL, atomically: true, encoding: .utf8)
     }
 
     // MARK: - Shared Playback Snapshot (Host App <-> WidgetKit)
